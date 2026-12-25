@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sports Ground Allocation System</title>
+    <style>
+        /* Simple, clean, light theme */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        body {
+            background-color: #f4f6f9;
+            color: #222;
+            padding: 20px;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            margin-bottom: 24px;
+            padding: 20px;
+            background-color: #ffffff;
+            border-radius: 10px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+        }
+
+        header h1 {
+            font-size: 26px;
+            color: #1e40af;
+        }
+
+        /* Card Layout */
+        .card {
+            background-color: #ffffff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+            margin-bottom: 20px;
+        }
+
+        .card h2 {
+            font-size: 18px;
+            margin-bottom: 14px;
+            color: #1e293b;
+        }
+
+        /* Form Grid */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #334155;
+        }
+
+        .form-group input,
+        .form-group select {
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 14px;
+            background-color: #fff;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #2563eb;
+        }
+
+        /* Buttons */
+        .btn-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        button {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        .btn-primary {
+            background-color: #2563eb;
+            color: #ffffff;
+        }
+
+        .btn-secondary {
+            background-color: #e2e8f0;
+            color: #1e293b;
+        }
+
+        .btn-edit {
+            background-color: #f59e0b;
+            color: #ffffff;
+            padding: 6px 12px;
+            font-size: 13px;
+        }
+
+        .btn-delete {
+            background-color: #ef4444;
+            color: #ffffff;
+            padding: 6px 12px;
+            font-size: 13px;
+        }
+
+        /* Message Banner */
+        #messageBox {
+            display: none;
+            padding: 10px 14px;
+            border-radius: 6px;
+            margin-bottom: 16px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .msg-success {
+            background-color: #dcfce7;
+            color: #166534;
+            border: 1px solid #86efac;
+        }
+
+        .msg-error {
+            background-color: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+
+        /* Table */
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 550px;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 14px;
+        }
+
+        th {
+            background-color: #f8fafc;
+            color: #334155;
+            font-weight: bold;
+        }
+
+        tr:hover td {
+            background-color: #f8fafc;
+        }
+
+        .actions {
+            display: flex;
+            gap: 6px;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #64748b;
+            padding: 24px;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Header with only the main title -->
+        <header>
+            <h1>Sports Ground Allocation System</h1>
+        </header>
+
+        <!-- Status / Error Message Box -->
+        <div id="messageBox"></div>
+
+        <!-- Add / Edit Booking Form -->
+        <div class="card">
+            <h2 id="formTitle">Add New Booking</h2>
+            <form id="bookingForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="ground">Sports Ground</label>
+                        <select id="ground" required>
+                            <option value="Cricket Ground">Cricket Ground</option>
+                            <option value="Football Field">Football Field</option>
+                            <option value="Basketball Court">Basketball Court</option>
+                            <option value="Tennis Court">Tennis Court</option>
+                            <option value="Badminton Court">Badminton Court</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="player">Player / Team Name</label>
+                        <input type="text" id="player" placeholder="e.g., Warriors FC" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="date">Booking Date</label>
+                        <input type="date" id="date" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="slot">Time Slot</label>
+                        <select id="slot" required>
+                            <option value="06:00 AM - 08:00 AM">06:00 AM - 08:00 AM</option>
+                            <option value="08:00 AM - 10:00 AM">08:00 AM - 10:00 AM</option>
+                            <option value="10:00 AM - 12:00 PM">10:00 AM - 12:00 PM</option>
+                            <option value="02:00 PM - 04:00 PM">02:00 PM - 04:00 PM</option>
+                            <option value="04:00 PM - 06:00 PM">04:00 PM - 06:00 PM</option>
+                            <option value="06:00 PM - 08:00 PM">06:00 PM - 08:00 PM</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="btn-row">
+                    <button type="submit" class="btn-primary" id="submitBtn">Add Booking</button>
+                    <button type="button" class="btn-secondary" id="cancelEditBtn" style="display: none;">Cancel Edit</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Bookings Table -->
+        <div class="card">
+            <h2>Ground Allocations</h2>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Ground</th>
+                            <th>Player / Team</th>
+                            <th>Date</th>
+                            <th>Time Slot</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bookingsBody">
+                        <!-- Rows are inserted dynamically by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Storage key representing the built-in virtual data.txt file
+        const FILE_KEY = 'data.txt';
+
+        // Default pipe-separated records used only on first load
+        const DEFAULT_DATA = [
+            'Cricket Ground | Royal Strikers | 2026-12-26 | 06:00 AM - 08:00 AM',
+            'Football Field | Warriors FC | 2026-12-26 | 04:00 PM - 06:00 PM',
+            'Tennis Court | Arjun & Maya | 2026-12-27 | 08:00 AM - 10:00 AM'
+        ].join('\n');
+
+        // Tracks which row index is currently being edited (-1 means adding new)
+        let editIndex = -1;
+
+        // DOM references
+        const bookingForm = document.getElementById('bookingForm');
+        const formTitle = document.getElementById('formTitle');
+        const groundInput = document.getElementById('ground');
+        const playerInput = document.getElementById('player');
+        const dateInput = document.getElementById('date');
+        const slotInput = document.getElementById('slot');
+        const submitBtn = document.getElementById('submitBtn');
+        const cancelEditBtn = document.getElementById('cancelEditBtn');
+        const bookingsBody = document.getElementById('bookingsBody');
+        const messageBox = document.getElementById('messageBox');
+
+        // Read raw text content from built-in data.txt (localStorage)
+        function readFile() {
+            let content = localStorage.getItem(FILE_KEY);
+            if (content === null) {
+                content = DEFAULT_DATA;
+                localStorage.setItem(FILE_KEY, content);
+            }
+            return content;
+        }
+
+        // Write updated raw text content back to built-in data.txt (localStorage)
+        function writeFile(text) {
+            localStorage.setItem(FILE_KEY, text);
+        }
+
+        // Parse pipe-separated lines into an array of booking objects
+        function getBookings() {
+            const rawText = readFile().trim();
+            if (!rawText) return [];
+
+            return rawText
+                .split('\n')
+                .map(line => line.trim())
+                .filter(line => line.length > 0)
+                .map(line => {
+                    const parts = line.split('|').map(part => part.trim());
+                    return {
+                        ground: parts[0] || '',
+                        player: parts[1] || '',
+                        date: parts[2] || '',
+                        slot: parts[3] || ''
+                    };
+                });
+        }
+
+        // Convert booking objects back into pipe-separated text and save to data.txt
+        function saveBookings(bookings) {
+            const text = bookings
+                .map(b => `${b.ground} | ${b.player} | ${b.date} | ${b.slot}`)
+                .join('\n');
+            writeFile(text);
+        }
+
+        // Show a temporary success or error message
+        function showMessage(text, type) {
+            messageBox.textContent = text;
+            messageBox.className = type === 'error' ? 'msg-error' : 'msg-success';
+            messageBox.style.display = 'block';
+
+            setTimeout(() => {
+                messageBox.style.display = 'none';
+            }, 3500);
+        }
+
+        // Render all bookings into the HTML table
+        function renderTable() {
+            const bookings = getBookings();
+            bookingsBody.innerHTML = '';
+
+            if (bookings.length === 0) {
+                bookingsBody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="empty-state">No bookings found. Add a booking above!</td>
+                    </tr>
+                `;
+                return;
+            }
+
+            bookings.forEach((booking, index) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td>${escapeHtml(booking.ground)}</td>
+                    <td>${escapeHtml(booking.player)}</td>
+                    <td>${escapeHtml(booking.date)}</td>
+                    <td>${escapeHtml(booking.slot)}</td>
+                    <td class="actions">
+                        <button type="button" class="btn-edit" onclick="startEdit(${index})">Edit</button>
+                        <button type="button" class="btn-delete" onclick="deleteBooking(${index})">Delete</button>
+                    </td>
+                `;
+                bookingsBody.appendChild(row);
+            });
+        }
+
+        // Basic HTML escaping for safe display
+        function escapeHtml(str) {
+            return str
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        // Check if a booking conflicts with an existing ground, date, and time slot
+        function hasConflict(bookings, newBooking, ignoreIndex) {
+            return bookings.some((b, idx) => {
+                if (idx === ignoreIndex) return false;
+                return (
+                    b.ground === newBooking.ground &&
+                    b.date === newBooking.date &&
+                    b.slot === newBooking.slot
+                );
+            });
+        }
+
+        // Reset the form back to "Add New Booking" mode
+        function resetForm() {
+            bookingForm.reset();
+            editIndex = -1;
+            formTitle.textContent = 'Add New Booking';
+            submitBtn.textContent = 'Add Booking';
+            cancelEditBtn.style.display = 'none';
+        }
+
+        // Handle Add / Update form submission
+        bookingForm.addEventListener('submit', function (event) {
+            event.preventDefault();
+
+            const entry = {
+                ground: groundInput.value.trim(),
+                player: playerInput.value.trim(),
+                date: dateInput.value,
+                slot: slotInput.value.trim()
+            };
+
+            if (!entry.ground || !entry.player || !entry.date || !entry.slot) {
+                showMessage('Please fill in all fields.', 'error');
+                return;
+            }
+
+            const bookings = getBookings();
+
+            // Prevent double-booking the same ground, date, and time slot
+            if (hasConflict(bookings, entry, editIndex)) {
+                showMessage('Conflict: This ground is already booked for that date and time slot.', 'error');
+                return;
+            }
+
+            if (editIndex === -1) {
+                // Add new entry
+                bookings.push(entry);
+                saveBookings(bookings);
+                showMessage('Booking added successfully.', 'success');
+            } else {
+                // Update existing entry
+                bookings[editIndex] = entry;
+                saveBookings(bookings);
+                showMessage('Booking updated successfully.', 'success');
+            }
+
+            resetForm();
+            renderTable();
+        });
+
+        // Populate the form to edit an existing booking
+        function startEdit(index) {
+            const bookings = getBookings();
+            const booking = bookings[index];
+            if (!booking) return;
+
+            groundInput.value = booking.ground;
+            playerInput.value = booking.player;
+            dateInput.value = booking.date;
+            slotInput.value = booking.slot;
+
+            editIndex = index;
+            formTitle.textContent = 'Edit Booking';
+            submitBtn.textContent = 'Save Changes';
+            cancelEditBtn.style.display = 'inline-block';
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Delete a booking by index
+        function deleteBooking(index) {
+            const bookings = getBookings();
+            bookings.splice(index, 1);
+            saveBookings(bookings);
+
+            if (editIndex === index) {
+                resetForm();
+            } else if (editIndex > index) {
+                editIndex--;
+            }
+
+            renderTable();
+            showMessage('Booking deleted.', 'success');
+        }
+
+        // Cancel editing
+        cancelEditBtn.addEventListener('click', resetForm);
+
+        // Initialize the table when the page loads
+        renderTable();
+    </script>
+
+</body>
+</html>
